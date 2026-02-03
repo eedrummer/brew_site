@@ -1,0 +1,85 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}All Recipes - Brew Recipes{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Beer Recipes</h1>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <form method="get" class="d-flex gap-2">
+            <select name="style" class="form-select" style="max-width: 200px;">
+                <option value="">All Styles</option>
+                {% for value, label in styles %}
+                <option value="{{ value }}" {% if current_style == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-brew">Filter</button>
+            {% if current_style %}
+            <a href="{% url 'recipes:recipe_list' %}" class="btn btn-outline-secondary">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% if recipes %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for recipe in recipes %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">{{ recipe.name }}</h5>
+                    <span class="badge badge-style">{{ recipe.style_display }}</span>
+                </div>
+                <p class="card-text text-muted small">
+                    {{ recipe.batch_size }} gal | OG: {{ recipe.original_gravity }}
+                    {% if recipe.abv %}| ABV: {{ recipe.abv }}%{% endif %}
+                </p>
+                {% if recipe.description %}
+                <p class="card-text">{{ recipe.description|truncatewords:20 }}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="{% url 'recipes:recipe_detail' recipe.pk %}" class="btn btn-brew btn-sm">View Recipe</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_style %}&style={{ current_style }}{% endif %}">Previous</a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}{% if current_style %}&style={{ current_style }}{% endif %}">{{ num }}</a>
+        </li>
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_style %}&style={{ current_style }}{% endif %}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="alert alert-info">
+    No recipes found. {% if current_style %}<a href="{% url 'recipes:recipe_list' %}">View all recipes</a> or {% endif %}
+    <a href="{% url 'admin:recipes_recipe_add' %}">Add your first recipe</a> in the admin.
+</div>
+{% endif %}
+{% endblock %}

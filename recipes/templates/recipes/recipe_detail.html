@@ -1,0 +1,260 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}{{ recipe.name }} - Brew Recipes{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'recipes:recipe_list' %}">Recipes</a></li>
+        <li class="breadcrumb-item active">{{ recipe.name }}</li>
+    </ol>
+</nav>
+
+<div class="row mb-4">
+    <div class="col">
+        <h1>{{ recipe.name }}</h1>
+        <span class="badge badge-style fs-6">{{ recipe.style_display }}</span>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        {% if recipe.description %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Description</h5>
+                <p class="card-text">{{ recipe.description }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recipe.grains.exists %}
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Grains</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-ingredients mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Amount</th>
+                            <th>Color</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for grain in recipe.grains.all %}
+                        <tr>
+                            <td>{{ grain.name }}</td>
+                            <td>{{ grain.amount }} lbs</td>
+                            <td>{% if grain.color %}{{ grain.color }}°L{% else %}-{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recipe.fermentables.exists %}
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Fermentables</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-ingredients mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Addition</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fermentable in recipe.fermentables.all %}
+                        <tr>
+                            <td>{{ fermentable.name }}</td>
+                            <td>{{ fermentable.get_type_display }}</td>
+                            <td>{{ fermentable.amount }} lbs</td>
+                            <td>{{ fermentable.addition_time|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recipe.hops.exists %}
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Hops</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-ingredients mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Amount</th>
+                            <th>AA%</th>
+                            <th>Time</th>
+                            <th>Use</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hop in recipe.hops.all %}
+                        <tr>
+                            <td>{{ hop.name }}</td>
+                            <td>{{ hop.amount }} oz</td>
+                            <td>{% if hop.alpha_acid %}{{ hop.alpha_acid }}%{% else %}-{% endif %}</td>
+                            <td>{% if hop.boil_time %}{{ hop.boil_time }} min{% else %}-{% endif %}</td>
+                            <td>{{ hop.get_use_display }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recipe.adjuncts.exists %}
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Adjuncts</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-ingredients mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Addition</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for adjunct in recipe.adjuncts.all %}
+                        <tr>
+                            <td>{{ adjunct.name }}</td>
+                            <td>{{ adjunct.get_type_display }}</td>
+                            <td>{{ adjunct.amount }}</td>
+                            <td>{{ adjunct.addition_time|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recipe.yeasts.exists %}
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Yeast</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-ingredients mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Lab</th>
+                            <th>Attenuation</th>
+                            <th>Temp Range</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for yeast in recipe.yeasts.all %}
+                        <tr>
+                            <td>{{ yeast.name }}</td>
+                            <td>{{ yeast.lab|default:"-" }}</td>
+                            <td>{% if yeast.attenuation %}{{ yeast.attenuation }}%{% else %}-{% endif %}</td>
+                            <td>{{ yeast.temperature_range|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recipe.instructions %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Instructions</h5>
+                <div class="card-text">{{ recipe.instructions|linebreaks }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recipe.fermentation_logs.exists %}
+        <div class="card mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Fermentation Log</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-ingredients mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Gravity</th>
+                            <th>Temp</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recipe.fermentation_logs.all %}
+                        <tr>
+                            <td>{{ log.date }}</td>
+                            <td>{% if log.gravity %}{{ log.gravity }}{% else %}-{% endif %}</td>
+                            <td>{% if log.temperature %}{{ log.temperature }}°F{% else %}-{% endif %}</td>
+                            <td>{{ log.notes|default:"-"|truncatewords:10 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0">Recipe Stats</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Batch Size</span>
+                    <strong>{{ recipe.batch_size }} gal</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Original Gravity</span>
+                    <strong>{{ recipe.original_gravity }}</strong>
+                </li>
+                {% if recipe.final_gravity %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Final Gravity</span>
+                    <strong>{{ recipe.final_gravity }}</strong>
+                </li>
+                {% endif %}
+                {% if recipe.abv %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>ABV</span>
+                    <strong>{{ recipe.abv }}%</strong>
+                </li>
+                {% endif %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Created</span>
+                    <strong>{{ recipe.created_at|date:"M d, Y" }}</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="mb-4">
+    <a href="{% url 'recipes:recipe_list' %}" class="btn btn-outline-secondary">Back to Recipes</a>
+    <a href="{% url 'admin:recipes_recipe_change' recipe.pk %}" class="btn btn-brew">Edit in Admin</a>
+</div>
+{% endblock %}
